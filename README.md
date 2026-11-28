@@ -1,1 +1,2 @@
-# pdf-viewer-sdk-asp-net-core-demos
+# PDF Viewer ASP.NET Core Sample Browser
+This repository contains the demos of Syncfusion® ASP.NET core Components. This is the best place to check our controls to get more insight into the usage of APIs.
