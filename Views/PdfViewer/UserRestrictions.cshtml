@@ -1,0 +1,407 @@
+@using Syncfusion.EJ2
+@using Syncfusion.EJ2.DropDowns
+
+@{
+var rolesData = new[]
+{
+    new { text = "Ryan Hodson", value = "Admin" },
+    new { text = "Elton Stoneman", value = "User" },
+    new { text = "Cody Lindley", value = "ReadOnlyUser" }
+    };
+
+    // Default to the Admin toolbar so the very first render of the viewer
+    // already exposes the full toolbar before documentLoad fires.
+    var adminToolbar = new Syncfusion.EJ2.PdfViewer.PdfViewerToolbarSettings
+    {
+        ShowTooltip = true,
+        ToolbarItems = new[]
+        {
+            "OpenOption",
+            "UndoRedoTool",
+            "PageNavigationTool",
+            "MagnificationTool",
+            "PanTool",
+            "SelectionTool",
+            "CommentTool",
+            "SubmitForm",
+            "AnnotationEditTool",
+            "FormDesignerEditTool",
+            "SearchOption",
+            "PrintOption",
+            "DownloadOption"
+        }
+        };
+    }
+
+@section ControlsSection{
+
+<style>
+        .ur-container {
+        background: #f3f4f6;
+        padding: 24px;
+        border-radius: 8px;
+    }
+
+    .ur-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 18px 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    margin-bottom: 20px;
+}
+
+.ur-role-row {
+display: flex;
+align-items: center;
+gap: 14px;
+flex: 1;
+}
+
+.ur-badge {
+padding: 6px 14px;
+border-radius: 999px;
+font-size: 14px;
+font-weight: 600;
+white-space: nowrap;
+}
+
+.ur-badge-admin {
+background: #dcfce7;
+color: #15803d;
+}
+
+.ur-badge-user {
+background: #dbeafe;
+color: #2563eb;
+}
+
+.ur-badge-readonly {
+background: #f3f4f6;
+color: #4b5563;
+}
+
+.ur-role-text {
+color: #475569;
+font-size: 16px;
+line-height: 24px;
+}
+
+.ur-dropdown-wrap {
+width: 300px;
+flex-shrink: 0;
+}
+
+.ur-dropdown-label {
+display: none;
+}
+
+.ur-dropdown-wrap .e-control-wrapper,
+.ur-dropdown-wrap .e-ddl {
+width: 100%;
+}
+
+.ur-viewer {
+border-radius: 16px;
+overflow: hidden;
+background: #fff;
+}
+
+@@media (max-width: 768px) {
+.ur-header {
+flex-direction: column;
+align-items: flex-start;
+gap: 16px;
+}
+
+.ur-dropdown-wrap {
+width: 100%;
+}
+}
+</style>
+
+<div class="control-section">
+    <div class="ur-container">
+        <!-- Header -->
+        <div class="ur-header">
+            <div id="urRoleRow" class="ur-role-row">
+                <span id="urRoleBadge" class="ur-badge ur-badge-admin">Admin</span>
+                <span id="urRoleText" class="ur-role-text">
+                    Full access to create, view, edit, delete, and manage all annotations across the application.
+                </span>
+            </div>
+            <div class="ur-dropdown-wrap">
+                <label class="ur-dropdown-label" for="userRoleDropdown">User</label>
+                <ejs-dropdownlist id="userRoleDropdown"
+                dataSource="rolesData"
+                value="@("Admin")"
+                popupHeight="120px"
+                change="onRoleChange">
+                <e-dropdownlist-fields text="@("text")" value="@("value")"></e-dropdownlist-fields>
+            </ejs-dropdownlist>
+        </div>
+    </div>
+
+    <!-- PDF Viewer -->
+    <div class="ur-viewer">
+        <ejs-pdfviewer id="pdfviewer"
+        documentPath="https://cdn.syncfusion.com/content/pdf/pdf-succinctly.pdf"
+        resourceUrl="https://cdn.syncfusion.com/ej2/23.2.6/dist/ej2-pdfviewer-lib"
+        documentLoad="onDocumentLoad"
+        toolbarSettings="adminToolbar"
+        contextMenuOption="RightClick"
+        enableDownload="true"
+        enablePageOrganizer="true"
+        enableTextSelection="true"
+        enableAnnotationToolbar="true"
+        style="height:500px;">
+    </ejs-pdfviewer>
+</div>
+</div>
+</div>
+}
+
+@section Meta{
+<meta name="description"
+content="This example demonstrates role-based access control in the ASP.NET Core PDF Viewer control, allowing switching between Admin, User, and Read-Only User roles." />
+}
+
+@section ActionDescription{
+<div id="action-description">
+    <p>
+        This sample demonstrates role-based access control in the PDF Viewer. The <b>User</b> dropdown allows switching between <b>Admin</b>, <b>User</b>, and <b>Read-Only User</b> roles. When a document is loaded, the permissions associated with the selected role are applied dynamically to the viewer.
+    </p>
+</div>
+}
+
+@section Description{
+<div id="description">
+    <p>
+        This sample demonstrates role-based access control in the PDF Viewer. A role dropdown switches between Admin, User, and Read-Only User roles, and permissions associated with the selected role are applied dynamically to the loaded document via PDF Viewer APIs such as <code>annotationSettings</code>, <code>formFieldCollections</code>, <code>toolbarSettings</code>, <code>enableDownload</code>, and <code>enablePageOrganizer</code>.
+    </p>
+
+    <p><strong>Key Features</strong></p>
+    <ul>
+        <li>Role-based access control with Admin, User, and Read-Only User roles</li>
+        <li>Admin: full access to annotations, form fields, text selection, page organization, download, and all toolbar actions</li>
+        <li>User: can create annotations, edit only their own annotations, and reply to others' annotations</li>
+        <li>Read-Only User: Can view the PDF, including existing annotations and form fields, but cannot interact with, modify, download content or organize pages.</li>
+        <li>Annotation lock and allowed interactions applied per role using <code>annotationSettings</code></li>
+        <li>Form field read-only state toggled per role using <code>formDesignerModule.updateFormField</code></li>
+        <li>Toolbar items customized per role using <code>toolbarSettings</code></li>
+    </ul>
+
+
+    <p><strong>Documentation Links</strong></p>
+    <ul>
+        <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-core/annotation/annotation-permission">Annotation Permission</a></li>
+        <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-core/forms/manage-form-fields/customize-form-fields">Form Field Settings</a></li>
+        <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-core/toolbar-customization/primary-toolbar">Toolbar Customization</a></li>
+    </ul>
+
+    <p><strong>More Resources</strong></p>
+    <ul>
+        <li><a target="_blank" href="https://help.syncfusion.com/cr/aspnetcore-js2/Syncfusion.EJ2.PdfViewer.html">ASP.NET Core PDF Viewer API Reference</a></li>
+        <li><a target="_blank" href="https://www.syncfusion.com/pdf-viewer-sdk/asp-net-core-pdf-viewer">ASP.NET Core PDF Viewer Overview</a></li>
+    </ul>
+</div>
+}
+
+<script type="text/javascript">
+    // Selected role tracking mirrored from the React sample.
+    var selectedRole = 'Admin';
+
+    var ROLE_INFO = {
+    Admin: {
+    badge: 'Admin',
+    badgeClass: 'ur-badge-admin',
+    text: 'Full access to create, view, edit, delete, and manage all annotations across the application.'
+    },
+    User: {
+    badge: 'User',
+    badgeClass: 'ur-badge-user',
+    text: 'Can create annotations, modify their own annotations, and reply to annotations created by others.'
+    },
+    ReadOnlyUser: {
+    badge: 'Read-Only User',
+    badgeClass: 'ur-badge-readonly',
+    text: 'Can view annotations and PDFs but cannot create, edit, delete, or reply.'
+}
+};
+
+var ADMIN_TOOLBAR = [
+'OpenOption',
+'UndoRedoTool',
+'PageNavigationTool',
+'MagnificationTool',
+'PanTool',
+'SelectionTool',
+'CommentTool',
+'SubmitForm',
+'AnnotationEditTool',
+'FormDesignerEditTool',
+'SearchOption',
+'PrintOption',
+'DownloadOption'
+];
+
+var READ_ONLY_TOOLBAR = [
+'OpenOption',
+'PageNavigationTool',
+'MagnificationTool',
+'PanTool',
+'PrintOption'
+];
+
+function getRoleBadgeClass() {
+return ROLE_INFO[selectedRole].badgeClass;
+}
+
+function updateRoleUi() {
+var info = ROLE_INFO[selectedRole];
+var badge = document.getElementById('urRoleBadge');
+var text = document.getElementById('urRoleText');
+badge.className = 'ur-badge ' + info.badgeClass;
+badge.textContent = info.badge;
+text.textContent = info.text;
+}
+
+// Apply role-based permissions to the live viewer. Mirrors the React
+// sample (user-restrictions sample) so both platforms stay
+// behaviourally equivalent.
+function applyRolePermissions() {
+var viewer = document.getElementById('pdfviewer').ej2_instances[0];
+if (!viewer) {
+return;
+}
+
+var isAdmin = selectedRole === 'Admin';
+var isUser = selectedRole === 'User';
+var isReadOnlyUser = selectedRole === 'ReadOnlyUser';
+
+// Read author name from the current dropdown selection so newly
+// created annotations match the active user.
+var dropdown = document.getElementById('userRoleDropdown').ej2_instances[0];
+var currentAuthor = dropdown && dropdown.text ? dropdown.text : '';
+
+// Configure default annotation settings (new annotations inherit
+// the active user's name).
+viewer.annotationSettings = {
+author: currentAuthor
+};
+
+// Handle existing annotations: lock / restrict based on role and
+// authorship.
+if (viewer.annotationCollection) {
+for (var i = 0; i < viewer.annotationCollection.length; i++) {
+var annotation = viewer.annotationCollection[i];
+if (!annotation.annotationSettings) {
+continue;
+}
+var annotationAuthor = annotation.author || '';
+
+if (isAdmin) {
+annotation.annotationSettings = {
+author: currentAuthor,
+isLock: false
+};
+}
+else if (isUser)
+{
+    // User can only edit their own annotations; everyone
+    // else's annotations stay locked with no interactions.
+    annotation.annotationSettings = {
+    author: currentAuthor,
+    isLock: annotationAuthor !== currentAuthor,
+    allowedInteractions: ['None']
+    };
+}
+else
+{
+    // ReadOnlyUser: every annotation is locked and not
+    // interactive.
+    annotation.annotationSettings = {
+    isLock: true,
+    allowedInteractions: ['None']
+    };
+}
+
+if (viewer.annotation) {
+viewer.annotation.editAnnotation(annotation);
+}
+}
+}
+
+// Form Field Permissions
+if (viewer.formFieldCollections && viewer.formDesignerModule) {
+for (var j = 0; j < viewer.formFieldCollections.length; j++) {
+viewer.formDesignerModule.updateFormField(viewer.formFieldCollections[j], {
+isReadOnly: !isAdmin
+});
+}
+}
+
+// General Permissions
+if (isAdmin || isUser) {
+viewer.enableTextSelection = true;
+viewer.enableDownload = true;
+viewer.enablePageOrganizer = true;
+viewer.contextMenuOption = 'RightClick';
+viewer.enableAnnotationToolbar = true;
+}
+else
+{
+    // ReadOnlyUser
+    viewer.enableTextSelection = false;
+    viewer.enableDownload = false;
+    viewer.enablePageOrganizer = false;
+    viewer.contextMenuOption = 'None';
+    viewer.enableAnnotationToolbar = false;
+}
+
+// Toolbar Settings
+if (isAdmin || isUser) {
+viewer.toolbarSettings = {
+showTooltip: true,
+toolbarItems: ADMIN_TOOLBAR.slice()
+};
+}
+else
+{
+    viewer.toolbarSettings = {
+    showTooltip: true,
+    toolbarItems: READ_ONLY_TOOLBAR.slice()
+    };
+}
+
+viewer.dataBind();
+}
+
+function onDocumentLoad() {
+applyRolePermissions();
+}
+
+function onRoleChange(args) {
+var newRole = args && args.value ? args.value : args.itemData && args.itemData.value;
+if (!newRole) {
+return;
+}
+selectedRole = newRole;
+updateRoleUi();
+applyRolePermissions();
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+updateRoleUi();
+});
+</script>
+
+@section Title{
+<title>ASP.NET Core PDF Viewer User Restrictions Example - Syncfusion Demos </title>
+}
+@section Header{
+<h1 class='sb-sample-text'>Example of User Restrictions in ASP.NET Core PDF Viewer Control</h1>
+}

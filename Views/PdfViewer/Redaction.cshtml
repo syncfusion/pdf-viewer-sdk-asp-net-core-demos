@@ -1,0 +1,78 @@
+﻿@using Syncfusion.EJ2
+@section ControlsSection {
+    <div class="control-section">
+        <ejs-pdfviewer id="pdfviewer"
+                       documentPath="https://cdn.syncfusion.com/content/pdf/pdf-succinctly.pdf"
+                       resourceUrl="https://cdn.syncfusion.com/ej2/23.2.6/dist/ej2-pdfviewer-lib"
+                       toolbarSettings="@(new Syncfusion.EJ2.PdfViewer.PdfViewerToolbarSettings { ShowTooltip = true, ToolbarItems = ("OpenOption UndoRedoTool PageNavigationTool MagnificationTool PanTool SelectionTool CommentTool SubmitForm AnnotationEditTool RedactionEditTool FormDesignerEditTool SearchOption PrintOption DownloadOption") })" documentLoad="documentLoad" style="height:641px;">
+        </ejs-pdfviewer>
+    </div>
+}
+
+@section Meta {
+    <meta name="description"
+          content="This example demonstrates the Default Functionalities in ASP.NET Core PDF Viewer control. Explore here for more details." />
+}
+
+@section ActionDescription {
+    <div id="action-description">
+        <p>
+            The `PDF Viewer` includes support for redaction annotations, enabling users to permanently remove sensitive or confidential information from PDF files. This feature offers a straightforward and effective redaction process, allowing secure content management directly within the viewer interface.
+        </p>
+    </div>
+}
+
+@section Description {
+    <div id="action-description">
+        <p>
+            This example illustrates how to `perform redaction` using the PDF Viewer. Users can select areas on one or `multiple pages` and customize redaction properties as needed. By clicking the 'Redact' button, the marked content is permanently removed, and the updated document is reloaded into the viewer. The redacted file can then be saved or reopened for further use.
+        </p>
+    </div>
+    <div id="description">
+        <p> This sample demonstrates the redaction feature of the PDF Viewer, which lets users permanently remove sensitive or confidential information from PDF files. Users can select redaction areas on one or multiple pages, customize the redaction properties, then click the Redact button to permanently remove the marked content and reload the updated document into the viewer.</p>
+
+        <p><strong>Key Features</strong></p>
+        <ul>
+            <li>Add redaction annotations to mark sensitive content for removal</li>
+            <li>Customize redaction annotation properties</li>
+            <li>Redact content across one or multiple pages</li>
+            <li>Permanently remove marked content by applying redaction</li>
+            <li>Reload the redacted document into the PDF Viewer after applying redaction</li>
+            <li>Redaction toolbar shown via <code>toolbar.showRedactionToolbar</code></li>
+        </ul>
+
+        <p><strong>Documentation Links</strong></p>
+        <ul>
+            <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-core/redaction/overview">Redaction</a></li>
+            <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-core/annotation/overview">Annotation</a></li>
+            <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-core/toolbar-customization/primary-toolbar">Toolbar Customization</a></li>
+        </ul>
+
+        <p><strong>More Resources</strong></p>
+        <ul>
+            <li><a target="_blank" href="https://help.syncfusion.com/cr/aspnetcore-js2/Syncfusion.EJ2.PdfViewer.html">ASP.NET Core PDF Viewer API Reference</a></li>
+            <li><a target="_blank" href="https://www.syncfusion.com/pdf-viewer-sdk/asp-net-core-pdf-viewer">ASP.NET Core PDF Viewer Overview</a></li>
+        </ul>
+    </div>
+}
+
+<script type="text/javascript">
+
+    window.onload = function () {
+    }
+
+    function documentLoad() {
+
+        var viewer = document.getElementById('pdfviewer').ej2_instances[0];
+
+        viewer.toolbar.showRedactionToolbar(true);
+
+    }
+</script>
+
+@section Title {
+    <title>ASP.NET Core PDF Viewer Redaction Example - Syncfusion Demos </title>
+}
+@section Header {
+    <h1 class='sb-sample-text'>Example of Redaction in ASP.NET Core PDF Viewer Control</h1>
+}

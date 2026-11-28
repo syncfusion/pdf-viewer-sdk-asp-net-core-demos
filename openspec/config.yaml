@@ -1,0 +1,155 @@
+schema: spec-driven
+
+context: |
+  Project: EJ2 PDF Viewer aspcore Sample Browser.
+  Tech stack: ASP.NET Core MVC (Controllers/PdfViewer/*.cs + Views/PdfViewer/*.cshtml) rendering Syncfusion EJ2 PDF Viewer via the Razor <ejs-pdfviewer> component.
+  Viewer access pattern:
+    - Standalone mode: the Razor view configures a CDN document using documentPath and loads EJ2 viewer assets using resourceUrl.
+    - Server-required mode: the Razor view additionally configures a serviceUrl so the viewer can call server endpoints (used by signature-related samples).
+  Module injection pattern:
+    - The view declares EJ2 viewer configuration/state (viewer options and any module-level features) through the <ejs-pdfviewer> attributes and associated client-side initialization scripts.
+    - Client-side behavior is wired through the view’s script blocks and EJ2 instance options/callbacks (e.g., button actions, event handlers) rather than by external JS frameworks.
+
+samples:
+  - id: default
+    name: Default Functionalities
+    category: PDF Viewer
+    file: Controllers/PdfViewer/DefaultController.cs
+    spec: openspec/specs/default/spec.md
+    mode: standalone
+    hideOnDevice: false
+  - id: read-only
+    name: Read-Only
+    category: Document Security
+    file: Controllers/PdfViewer/ReadOnlyController.cs
+    spec: openspec/specs/read-only/spec.md
+    mode: standalone
+    hideOnDevice: false
+  - id: document-list
+    name: Document List
+    category: File Management
+    file: Controllers/PdfViewer/DocumentListController.cs
+    spec: openspec/specs/document-list/spec.md
+    mode: standalone
+    hideOnDevice: false
+  - id: multi-format-viewer
+    name: Multi-Format Viewer
+    category: File Management
+    file: Controllers/PdfViewer/MultiFormatViewerController.cs
+    spec: openspec/specs/multi-format-viewer/spec.md
+    mode: standalone
+    hideOnDevice: false
+  - id: organize-pages
+    name: Organize Pages
+    category: Editor
+    file: Controllers/PdfViewer/OrganizePagesController.cs
+    spec: openspec/specs/organize-pages/spec.md
+    mode: standalone
+    hideOnDevice: false
+  - id: redaction
+    name: Redaction
+    category: Editor
+    file: Controllers/PdfViewer/RedactionController.cs
+    spec: openspec/specs/redaction/spec.md
+    mode: standalone
+    hideOnDevice: false
+  - id: custom-toolbar
+    name: Toolbar
+    category: Customization
+    file: Controllers/PdfViewer/CustomToolbarController.cs
+    spec: openspec/specs/custom-toolbar/spec.md
+    mode: standalone
+    hideOnDevice: false
+  - id: custom-context-menu
+    name: Context Menu
+    category: Customization
+    file: Controllers/PdfViewer/CustomContextMenuController.cs
+    spec: openspec/specs/custom-context-menu/spec.md
+    mode: standalone
+    hideOnDevice: false
+  - id: right-to-left
+    name: Right To Left
+    category: Localization
+    file: Controllers/PdfViewer/RightToLeftController.cs
+    spec: openspec/specs/right-to-left/spec.md
+    mode: standalone
+    hideOnDevice: false
+  - id: form-filling
+    name: Form Filling
+    category: PDF Form
+    file: Controllers/PdfViewer/FormFillingController.cs
+    spec: openspec/specs/form-filling/spec.md
+    mode: standalone
+    hideOnDevice: false
+  - id: form-designer
+    name: Form Designer
+    category: PDF Form
+    file: Controllers/PdfViewer/FormDesignerController.cs
+    spec: openspec/specs/form-designer/spec.md
+    mode: standalone
+    hideOnDevice: false
+  - id: esigning-form-designer
+    name: eSigning Form Designer
+    category: PDF Form
+    file: Controllers/PdfViewer/ESigningFormDesigner.cs
+    spec: openspec/specs/esigning-form-designer/spec.md
+    mode: standalone
+    hideOnDevice: true
+  - id: esigning-pdf-forms
+    name: eSigning PDF Forms
+    category: PDF Form
+    file: Controllers/PdfViewer/ESigningPdfForms.cs
+    spec: openspec/specs/esigning-pdf-forms/spec.md
+    mode: standalone
+    hideOnDevice: false
+  - id: annotations
+    name: Annotations
+    category: Annotation
+    file: Controllers/PdfViewer/AnnotationsController.cs
+    spec: openspec/specs/annotations/spec.md
+    mode: standalone
+    hideOnDevice: false
+  - id: programmatic-operations
+    name: Programmatic Operations
+    category: Annotation
+    file: Controllers/PdfViewer/ProgrammaticOperationsController.cs
+    spec: openspec/specs/programmatic-operations/spec.md
+    mode: standalone
+    hideOnDevice: false
+  - id: hand-written
+    name: HandWritten Signature
+    category: Signature
+    file: Controllers/PdfViewer/HandWrittenSignatureController.cs
+    spec: openspec/specs/hand-written/spec.md
+    mode: standalone
+    hideOnDevice: false
+  - id: invisible-digital-signature
+    name: Invisible Digital Signature
+    category: Signature
+    file: Controllers/PdfViewer/InvisibleDigitalSignatureController.cs
+    spec: openspec/specs/invisible-digital-signature/spec.md
+    mode: server-required
+    hideOnDevice: false
+  - id: visible-digital-signature
+    name: Visible Digital Signature
+    category: Signature
+    file: Controllers/PdfViewer/VisibleDigitalSignatureController.cs
+    spec: openspec/specs/visible-digital-signature/spec.md
+    mode: server-required
+    hideOnDevice: false
+
+rules:
+  spec:
+    - Use the mandatory 9-section template for every module spec at openspec/specs/<sample-id>/spec.md.
+    - Do not write any name/method/property/flag that you have not read from source (or already exists in the current spec).
+    - Every method in the module entry points (controller actions and any viewer initialization handlers found in the view) must be documented in the spec’s §5 entry points.
+    - Every boolean flag/state variable that changes behavior in the Razor/view script initialization must be documented in §2.
+    - Every EJ2 API call used by the sample (as written in source) must appear verbatim in §4 flows.
+    - Do not copy/paste boilerplate into §4; trace each flow from trigger → handler(s) → final observable result.
+    - Server-required samples must document the serviceUrl endpoint contract and the reachability check in §6/§9.
+    - Spec completeness gates: Status header must be `complete`, and there must be zero `[TODO …]` markers anywhere in the spec.
+  index:
+    - Rewrite openspec/specs/INDEX.md using the table format: Sample | Spec | Status | Mode.
+    - Order rows must match wwwroot/scripts/samplelist.js.
+    - Status must match the `Status` header inside each spec.
+    - Mode must match the `mode` field for each sample entry in this config.yaml.

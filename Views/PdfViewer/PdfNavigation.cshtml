@@ -1,0 +1,676 @@
+@using Syncfusion.EJ2
+@{
+    var pageInputTemplate = "<input type='text' id='currentPage' class='e-pv-current-page-number' aria-label='Current Page Number' />";
+    var pageCountTemplate = "<span id='totalPage'>of 0</span>";
+    var bookmarkTemplate = "<div class='bookmarks-list-item e-list-wrapper e-list-multi-line' data-bookmark-row-id='${id}' style='padding-left: calc(10px + ${displayDepth} * 14px);'>" +
+        "<span class='bookmarks-page-tag e-list-item-header'>Page ${pageNumber}</span>" +
+        "<span class='e-list-content'>${title}</span>" +
+        "</div>";
+}
+
+@section ControlsSection {
+     <link href="~/styles/pdf-viewer/custom-toolbar.css" rel="stylesheet" />
+    <div class="control-pane control-section pdf-navigation-sample">
+        <div class="pdf-navigation-layout">
+            <div class="pdf-navigation-main">
+                <ejs-toolbar id="navigationToolbar" cssClass="e-pv-toolbar" clicked="toolbarClicked">
+                    <e-toolbar-items>
+                        <e-toolbar-item id="open_option" prefixIcon="e-icons e-folder" tooltipText="Open" align="Left"></e-toolbar-item>
+                        <e-toolbar-item type="Separator" align="Left"></e-toolbar-item>
+                        <e-toolbar-item id="first_page" prefixIcon="e-icons e-first-page" tooltipText="First Page" align="Left"></e-toolbar-item>
+                        <e-toolbar-item id="previous_page" prefixIcon="e-icons e-chevron-left" tooltipText="Previous Page" align="Left"></e-toolbar-item>
+                        <e-toolbar-item id="next_page" prefixIcon="e-icons e-chevron-right" tooltipText="Next Page" align="Left"></e-toolbar-item>
+                        <e-toolbar-item id="last_page" prefixIcon="e-icons e-last-page" tooltipText="Last Page" align="Left"></e-toolbar-item>
+                        <e-toolbar-item type="Separator" align="Left"></e-toolbar-item>
+                        <e-toolbar-item template="@pageInputTemplate" type="Input" tooltipText="Page Number" align="Left"></e-toolbar-item>
+                        <e-toolbar-item template="@pageCountTemplate" tooltipText="Page Number" align="Left"></e-toolbar-item>
+                        <e-toolbar-item type="Separator" align="Left"></e-toolbar-item>
+                        <e-toolbar-item id="zoom_out" prefixIcon="e-icons e-circle-remove" tooltipText="Zoom Out" align="Left"></e-toolbar-item>
+                        <e-toolbar-item id="zoom_in" prefixIcon="e-icons e-circle-add" tooltipText="Zoom In" align="Left"></e-toolbar-item>
+                        <e-toolbar-item id="fit_page" prefixIcon="e-icons e-pv-fit-page-icon" tooltipText="Fit Page" align="Left"></e-toolbar-item>
+                        <e-toolbar-item type="Separator" align="Left"></e-toolbar-item>
+                        <e-toolbar-item id="selection_tool" prefixIcon="e-icons e-mouse-pointer" tooltipText="Selection" align="Left"></e-toolbar-item>
+                        <e-toolbar-item id="pan_tool" prefixIcon="e-icons e-pan" tooltipText="Pan" align="Left"></e-toolbar-item>
+                        <e-toolbar-item id="text_search" prefixIcon="e-icons e-search" tooltipText="Search" align="Right"></e-toolbar-item>
+                    </e-toolbar-items>
+                </ejs-toolbar>
+
+                <div id="textSearchToolbar" class="e-pv-search-bar pdf-navigation-search" style="display:none">
+                    <div class="e-pv-search-bar-elements" id="pv_search_box_elements">
+                        <div class="e-input-group e-pv-search-input" id="pv_search_input_container">
+                            <input class="e-input" id="pv_search_input" type="text" placeholder="Find in document" onkeypress="searchInputKeypressed(event)" />
+                            <span class="e-input-group-icon e-input-search-group-icon e-icons e-search" onclick="searchClickHandler()"></span>
+                        </div>
+                        <button id="pv_prev_occurrence" class="e-btn e-icon-btn e-pv-search-btn" type="button" onclick="previousTextSearch()" aria-label="Previous search result">
+                            <span id="pv_prev_occurrenceIcon" class="e-pv-icon-search e-pv-prev-search-icon e-icons e-chevron-left"></span>
+                        </button>
+                        <button id="pv_next_occurrence" class="e-btn e-icon-btn e-pv-search-btn" type="button" onclick="nextTextSearch()" aria-label="Next search result">
+                            <span id="pv_next_occurrenceIcon" class="e-pv-icon-search e-pv-next-search-icon e-icons e-chevron-right"></span>
+                        </button>
+                    </div>
+                    <div class="e-pv-match-case-container" id="pv_match_case_container">
+                        <label class="pdf-navigation-match-case" for="pv_match_case">
+                            <input id="pv_match_case" type="checkbox" onchange="matchCaseChanged(event)" />
+                            <span class="e-ripple-container" data-ripple="true"></span>
+                            <span id="pv_checkboxSpan" class="e-icons e-frame"></span>
+                            <span class="e-label">Match case</span>
+                        </label>
+                    </div>
+                </div>
+
+                <ejs-pdfviewer id="pdfviewer"
+                               style="height:584px; display:block"
+                               enableToolbar="false"
+                               enableNavigationToolbar="false"
+                               enableAnnotationToolbar="false"
+                               enableCommentPanel="false"
+                               documentPath="https://cdn.syncfusion.com/content/pdf/pdf-succinctly.pdf"
+                               resourceUrl="https://cdn.syncfusion.com/ej2/23.2.6/dist/ej2-pdfviewer-lib"
+                               documentLoad="documentLoaded"
+                               pageChange="pageChanged"
+                               zoomChange="zoomChanged">
+                </ejs-pdfviewer>
+                <input type="file" id="fileUpload" accept=".pdf" style="display:none" onchange="readFile(event)" />
+            </div>
+
+            <aside class="pdf-navigation-bookmarks">
+                <div class="pdf-navigation-bookmarks-header">Bookmarks</div>
+                <div class="pdf-navigation-bookmarks-content" id="bookmarkContent">
+                    <div id="bookmarkSummary" class="pdf-navigation-bookmark-summary" hidden></div>
+                    <ejs-listview id="bookmark_listview"
+                                  cssClass="bookmarks-listview e-list-template"
+                                  template="@bookmarkTemplate"
+                                  select="bookmarkSelected"
+                                  style="display:none">
+                    </ejs-listview>
+                    <div id="bookmarkEmpty" class="pdf-navigation-empty">Loading bookmarks...</div>
+                </div>
+            </aside>
+        </div>
+    </div>
+}
+
+@section Meta {
+    <meta name="description" content="This example demonstrates programmatic PDF navigation in the ASP.NET Core PDF Viewer control." />
+}
+
+@section ActionDescription {
+    <div id="action-description">
+        <p>This sample demonstrates programmatic PDF navigation with a custom toolbar and a bookmark side panel.</p>
+    </div>
+}
+
+@section Description {
+    <div id="description">
+        <p>
+            This sample demonstrates programmatic PDF navigation capabilities of the PDF Viewer component with a custom toolbar implementation. It covers programmatic bookmark retrieval and navigation, page navigation, text search, magnification, and text interaction modes.
+        </p>
+
+        <p><strong>Key Features</strong></p>
+        <ul>
+            <li>Retrieve bookmarks programmatically using <code>viewer.bookmark.getBookmarks()</code> and render them in a custom side panel</li>
+            <li>Navigate to a bookmark destination on click using <code>viewer.bookmark.goToBookmark</code></li>
+            <li>Programmatic page navigation: first, previous, next, last, and jump-to-page via the navigation module</li>
+            <li>Programmatic text search with <code>viewer.textSearch.searchText</code>, including next, previous, and cancel</li>
+            <li>Programmatic magnification: zoom in, zoom out, and fit-to-page via the <code>magnification</code> module</li>
+            <li>Switch interaction modes between Text Selection and Pan using <code>viewer.interactionMode</code></li>
+            <li>Open custom PDF files via a programmatically created file input</li>
+        </ul>
+
+        <p><strong>Documentation Links</strong></p>
+        <ul>
+        <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-core/interactive-pdf-navigation/bookmark">Bookmark Navigation</a></li>
+        <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-core/magnification">Magnification</a></li>
+        <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-core/text-search">Text Search Navigation</a></li>
+        <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-core/interactive-pdf-navigation/page">Page Navigation</a></li>
+        </ul>
+    
+        <p><strong>More Resources</strong></p>
+		<ul>
+			<li><a target="_blank" href="https://help.syncfusion.com/cr/aspnetcore-js2/Syncfusion.EJ2.PdfViewer.html">ASP.NET Core PDF Viewer API Reference</a></li>
+			<li><a target="_blank" href="https://www.syncfusion.com/pdf-viewer-sdk/asp-net-core-pdf-viewer">ASP.NET Core PDF Viewer Overview</a></li>
+		</ul>
+    </div>
+}
+
+<style>
+    #bookmarks-listview.e-listview:not(.e-list-template) .e-list-item {
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+    }
+
+    .e-pv-current-page-number {
+        color: var(--color-sf-content-text-color);
+        background: var(--color-sf-text-input-bg-color);
+        border: 1px solid var(--color-sf-border);
+        caret-color: var(--color-sf-content-text-color);
+    }
+
+    .e-pv-current-page-number:focus {
+        outline: none;
+        border-color: var(--color-sf-content-bg-color-selected, var(--color-sf-content-bg-color-hover));
+    }
+
+    .pdf-navigation-bookmarks {
+        border-color: var(--color-sf-border);
+        background: var(--color-sf-content-bg-color);
+        color: var(--color-sf-content-text-color);
+    }
+
+    .pdf-navigation-bookmarks-header {
+        border-bottom-color: var(--color-sf-border);
+        background: var(--color-sf-content-bg-color-alt1);
+        color: var(--color-sf-content-text-color);
+    }
+
+    #bookmarkEmpty {
+        color: var(--color-sf-content-text-color);
+        opacity: 0.7;
+    }
+
+    #bookmarkSummary {
+        color: var(--color-sf-content-text-color);
+    }
+    .pdf-navigation-layout {
+        display: flex;
+        width: 100%;
+        height: 640px;
+        min-width: 0;
+        gap: 0;
+    }
+
+    .pdf-navigation-main {
+        position: relative;
+        display: flex;
+        flex: 1 1 auto;
+        width: calc(100% - 300px);
+        min-width: 0;
+        flex-direction: column;
+    }
+
+    .pdf-navigation-main > .e-toolbar {
+        flex: 0 0 48px;
+        width: 100%;
+    }
+
+    .pdf-navigation-main > .e-pdfviewer,
+    .pdf-navigation-main > div:has(> .e-pdfviewer) {
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    .pdf-navigation-bookmarks {
+        display: flex;
+        flex: 0 0 300px;
+        width: 300px;
+        min-width: 300px;
+        height: 640px;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid #e0e0e0;
+        background: #fafafa;
+        box-sizing: border-box;
+    }
+
+    .pdf-navigation-bookmarks-header {
+        flex: 0 0 auto;
+        padding: 14px;
+        border-bottom: 1px solid #e0e0e0;
+        background: #fff;
+        color: #333;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .pdf-navigation-bookmarks-content {
+        min-height: 0;
+        flex-direction: column;
+        overflow: auto;
+        padding: 12px;
+    }
+
+    #bookmarkSummary {
+        flex: 0 0 auto;
+        margin-bottom: 8px;
+        color: #333;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    #bookmark_listview {
+        display: block;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+        border: 0;
+    }
+
+    #bookmark_listview .e-list-parent {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .pdf-navigation-search {
+        top: 56px;
+        right: 0;
+        width: 348px;
+        height: 104px;
+        box-sizing: border-box;
+    }
+
+    .pdf-navigation-search .e-pv-search-bar-elements {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        gap: 4px;
+        padding-right: 5px;
+    }
+
+    .pdf-navigation-search .e-pv-search-input {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .pdf-navigation-search .e-pv-search-btn {
+        display: inline-flex;
+        width: 28px;
+        height: 28px;
+        flex: 0 0 28px;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+
+    #pv_search_input{
+        margin: 0 !important;
+    }
+
+    .pdf-navigation-search .e-pv-icon-search {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        line-height: 16px;
+    }
+
+    .pdf-navigation-search .e-pv-match-case-container {
+        display: block;
+        margin-top: 8px;
+        padding: 4px 0;
+    }
+
+    .pdf-navigation-search .pdf-navigation-match-case {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        cursor: pointer;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    #pv_match_case {
+        width: 14px;
+        height: 14px;
+        margin: 0;
+    }
+
+    #bookmark_listview .e-list-item {
+        min-height: 0;
+        margin: 0 0 4px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+
+    #bookmark_listview .bookmarks-list-item {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        flex-wrap: wrap;
+        min-width: 0;
+        padding: 10px 12px 10px calc(10px + 0px);
+        border-left: 4px solid transparent;
+        border-radius: 4px;
+        background: var(--color-sf-flyout-bg-color);
+        color: var(--color-sf-content-text-color);
+        box-sizing: border-box;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+
+    #bookmark_listview .bookmarks-list-item .bookmarks-page-tag {
+        font-weight: 600;
+        font-size: 12px;
+        color: var(--color-sf-content-text-color);
+        text-transform: none;
+        flex-shrink: 0;
+    }
+
+    .e-list-item-header {
+        margin-bottom: 4px;
+        color: var(--color-sf-content-text-color);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .e-list-content {
+        overflow: hidden;
+        color: var(--color-sf-content-text-color);
+        font-size: 13px;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        flex: 1 1 auto;
+        min-width: 0;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    #bookmark_listview .e-list-parent .e-list-item {
+        background: transparent;
+    }
+
+    #bookmark_listview .e-list-item.e-active .bookmarks-list-item {
+        border-left-color: var(--color-sf-content-bg-color-selected, var(--color-sf-content-bg-color-hover));
+    }
+
+    .e-dark-mode #bookmark_listview .bookmarks-list-item,
+    html.theme-dark #bookmark_listview .bookmarks-list-item,
+    body.theme-dark #bookmark_listview .bookmarks-list-item {
+        color: var(--color-sf-content-text-color);
+        filter: none;
+        opacity: 1;
+    }
+
+    .e-dark-mode .pdf-navigation-bookmarks,
+    html.theme-dark .pdf-navigation-bookmarks {
+        border-color: var(--color-sf-border);
+        background: var(--color-sf-content-bg-color);
+    }
+
+    #bookmark_listview .e-list-item:hover .bookmarks-list-item,
+    #bookmark_listview .e-list-item.e-active .bookmarks-list-item {
+        background: var(--color-sf-content-bg-color-selected, var(--color-sf-content-bg-color-hover));
+    }
+
+    .pdf-navigation-empty {
+        padding: 24px 12px;
+        color: #666;
+        font-size: 13px;
+        text-align: center;
+    }
+
+    .pdf-navigation-empty strong {
+        display: block;
+        margin-bottom: 8px;
+        color: #333;
+    }
+
+    @@media (max-width: 768px) {
+        .pdf-navigation-layout {
+            height: auto;
+            flex-direction: column;
+        }
+
+        .pdf-navigation-main {
+            width: 100%;
+        }
+
+        .pdf-navigation-bookmarks {
+            width: 100%;
+            min-width: 0;
+            height: 260px;
+            flex-basis: 260px;
+        }
+    }
+</style>
+
+<script>
+    var matchCase = false;
+    var bookmarkScrollPosition = 0;
+
+    function getViewer() {
+        return document.getElementById('pdfviewer').ej2_instances[0];
+    }
+
+    function toolbarClicked(args) {
+        var viewer = getViewer();
+        switch (args.item.id) {
+            case 'open_option': document.getElementById('fileUpload').click(); break;
+            case 'first_page': viewer.navigation.goToFirstPage(); break;
+            case 'previous_page': viewer.navigation.goToPreviousPage(); break;
+            case 'next_page': viewer.navigation.goToNextPage(); break;
+            case 'last_page': viewer.navigation.goToLastPage(); break;
+            case 'zoom_in': viewer.magnification.zoomIn(); break;
+            case 'zoom_out': viewer.magnification.zoomOut(); break;
+            case 'fit_page': viewer.magnification.fitToPage(); break;
+            case 'selection_tool': setInteractionMode('TextSelection', 'selection_tool'); break;
+            case 'pan_tool': setInteractionMode('Pan', 'pan_tool'); break;
+            case 'text_search': toggleSearch(); break;
+        }
+    }
+
+    function setInteractionMode(mode, selectedId) {
+        var viewer = getViewer();
+        viewer.interactionMode = mode;
+        var selectedItem = document.getElementById(selectedId);
+        var selectionTool = document.getElementById('selection_tool');
+        var panTool = document.getElementById('pan_tool');
+
+        if (selectedItem) {
+            selectedItem.classList.add('e-pv-tbar-btn', 'e-pv-select');
+        }
+
+        if (selectionTool && selectedId !== 'selection_tool') {
+            selectionTool.classList.remove('e-pv-select');
+        }
+
+        if (panTool && selectedId !== 'pan_tool') {
+            panTool.classList.remove('e-pv-select');
+        }
+    }
+
+    function toggleSearch() {
+        var toolbar = document.getElementById('textSearchToolbar');
+        var visible = toolbar.style.display === 'block';
+        if (visible) {
+            getViewer().textSearch.cancelTextSearch();
+            document.getElementById('pv_search_input').value = '';
+            toolbar.style.display = 'none';
+        } else {
+            toolbar.style.display = 'block';
+            document.getElementById('pv_search_input').focus();
+        }
+    }
+
+    function searchInputKeypressed(event) {
+        if (event.key === 'Enter') searchClickHandler();
+    }
+
+    function searchClickHandler() {
+        var input = document.getElementById('pv_search_input');
+        if (input.value.trim()) getViewer().textSearch.searchText(input.value, matchCase);
+    }
+
+    function previousTextSearch() {
+        if (document.getElementById('pv_search_input').value.trim()) getViewer().textSearch.searchPrevious();
+    }
+
+    function nextTextSearch() {
+        if (document.getElementById('pv_search_input').value.trim()) getViewer().textSearch.searchNext();
+    }
+
+    function matchCaseChanged(event) { matchCase = event.target.checked; }
+
+    function readFile(event) {
+        var file = event.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+            var viewer = getViewer();
+            viewer.documentPath = reader.result;
+            viewer.fileName = file.name;
+            viewer.downloadFileName = file.name;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function pageChanged() {
+        var viewer = getViewer();
+        document.getElementById('currentPage').value = viewer.currentPageNumber;
+        updatePageNavigation();
+    }
+
+    function documentLoaded() {
+        var viewer = getViewer();
+        const selectTool = document.getElementById('selection_tool');
+        if (selectTool) {
+            selectTool.classList.add('e-pv-tbar-btn', 'e-pv-select');
+        }
+        const panTool = document.getElementById('pan_tool');
+
+        if (panTool) {
+            panTool.classList.remove('e-pv-select');
+        }
+        const total = document.getElementById('totalPage');
+        if (total) {
+            total.textContent = `of ${viewer.pageCount}`;
+        }
+
+        document.getElementById('currentPage').value = '1';
+        document.getElementById('totalPage').textContent = 'of ' + viewer.pageCount;
+        document.getElementById('currentPage').onkeypress = function (event) {
+            if (event.key !== 'Enter') return;
+            var page = parseInt(event.target.value, 10);
+            if (page > 0 && page <= viewer.pageCount) viewer.navigation.goToPage(page);
+            else event.target.value = viewer.currentPageNumber;
+        };
+        setInteractionMode('TextSelection', 'selection_tool');
+        renderBookmarks(viewer.bookmark.getBookmarks());
+        updatePageNavigation();
+    }
+
+    function updatePageNavigation() {
+        var viewer = getViewer();
+        var toolbar = document.getElementById('navigationToolbar').ej2_instances[0];
+        toolbar.enableItems(document.getElementById('first_page').parentElement, viewer.currentPageNumber > 1);
+        toolbar.enableItems(document.getElementById('previous_page').parentElement, viewer.currentPageNumber > 1);
+        toolbar.enableItems(document.getElementById('next_page').parentElement, viewer.currentPageNumber < viewer.pageCount);
+        toolbar.enableItems(document.getElementById('last_page').parentElement, viewer.currentPageNumber < viewer.pageCount);
+    }
+
+    function zoomChanged(args) {
+        var toolbar = document.getElementById('navigationToolbar').ej2_instances[0];
+        toolbar.enableItems(document.getElementById('zoom_in').parentElement, args.zoomValue < 400);
+        toolbar.enableItems(document.getElementById('zoom_out').parentElement, args.zoomValue > 10);
+    }
+
+    function bookmarkSelected(args) {
+        var selected = args.data;
+        if (!selected) return;
+
+        var listElement = document.getElementById('bookmark_listview');
+        var listContainer = listElement ? listElement.querySelector('.e-list-parent') : null;
+        if (listContainer) bookmarkScrollPosition = listContainer.scrollTop;
+
+        var y = typeof selected.y === 'number' && Number.isFinite(selected.y) ? selected.y : 0;
+        getViewer().bookmark.goToBookmark(selected.pageIndex, y);
+
+        setTimeout(function () {
+            if (listContainer) listContainer.scrollTop = bookmarkScrollPosition;
+            document.getElementById('currentPage').value = getViewer().currentPageNumber;
+        }, 100);
+    }
+
+    function renderBookmarks(result) {
+        var flat = normalizeBookmarks(result);
+        var rows = buildBookmarkRows(flat);
+        var listElement = document.getElementById('bookmark_listview');
+        var listView = listElement && listElement.ej2_instances ? listElement.ej2_instances[0] : null;
+        var summary = document.getElementById('bookmarkSummary');
+        var empty = document.getElementById('bookmarkEmpty');
+        if (!listView || !summary || !empty) return;
+
+        if (!rows.length) {
+            listView.dataSource = [];
+            listView.dataBind();
+            listElement.style.display = 'none';
+            summary.hidden = true;
+            empty.hidden = false;
+            empty.innerHTML = '<strong>No bookmarks found</strong>This PDF does not contain any navigable bookmarks.';
+            return;
+        }
+        listView.dataSource = rows;
+        listView.dataBind();
+        listElement.style.display = 'block';
+        summary.textContent = 'Total Bookmarks: ' + rows.length;
+        summary.hidden = false;
+        empty.hidden = true;
+    }
+
+    function normalizeBookmarks(result) {
+        if (!result) return [];
+        var bookmarkRoot = result.bookmarks || result.Bookmarks;
+        var roots = bookmarkRoot && (bookmarkRoot.bookMark || bookmarkRoot.bookmark || bookmarkRoot.BookMark || bookmarkRoot);
+        if (!roots && Array.isArray(result)) roots = result;
+        var destinationRoot = result.bookmarksDestination || result.BookmarksDestination || {};
+        var destinations = destinationRoot.bookMarkDestination || destinationRoot.bookmarkDestination || destinationRoot.BookMarkDestination || destinationRoot;
+        var flattened = [];
+        function visit(nodes, depth) {
+            if (!Array.isArray(nodes)) return;
+            nodes.forEach(function (node, index) {
+                var id = node.Id || node.id || node.BookmarkId || index;
+                var destination = destinations[Number(id)] || destinations[id] || node.destination || node.Destination || {};
+                var pageIndex = destination.PageIndex !== undefined ? destination.PageIndex : (destination.pageIndex !== undefined ? destination.pageIndex : (node.PageIndex !== undefined ? node.PageIndex : node.pageIndex));
+                var y = destination.Y !== undefined ? destination.Y : (destination.y !== undefined ? destination.y : (node.Y !== undefined ? node.Y : (node.y || 0)));
+                var normalizedPageIndex = Number(pageIndex);
+                flattened.push({ id: depth + '-' + id + '-' + flattened.length, title: node.Title || node.title || node.Text || node.text || ('Bookmark ' + (flattened.length + 1)), pageIndex: normalizedPageIndex, pageNumber: normalizedPageIndex + 1, y: Number(y), depth: depth });
+                visit(node.Child || node.child || node.Children || node.children, depth + 1);
+            });
+        }
+        visit(roots, 0);
+        var valid = flattened.filter(function (bookmark) { return Number.isFinite(bookmark.pageIndex); });
+        valid.forEach(function (bookmark, idx) { bookmark._originalIndex = idx; });
+        // Sort: page ascending, then Y descending (top-most item last inside same page),
+        // then stable tie-breaker on original document order.
+        return valid.sort(function (a, b) {
+            var pageDiff = a.pageIndex - b.pageIndex;
+            if (pageDiff !== 0) return pageDiff;
+            var yDiff = b.y - a.y;
+            if (yDiff !== 0) return yDiff;
+            return a._originalIndex - b._originalIndex;
+        });
+    }
+
+    function buildBookmarkRows(bookmarks) {
+        // For each page group, rebase the depth so the smallest depth on that page
+        // becomes 0. This gives a fresh hierarchy per page number while still
+        // preserving the relative nesting of sub-bookmarks inside a page.
+        var rows = [];
+        var currentPage = -1;
+        var minDepthOnPage = Number.POSITIVE_INFINITY;
+        bookmarks.forEach(function (bookmark) {
+            if (bookmark.pageIndex !== currentPage) {
+                currentPage = bookmark.pageIndex;
+                minDepthOnPage = bookmark.depth;
+            } else if (bookmark.depth < minDepthOnPage) {
+                minDepthOnPage = bookmark.depth;
+            }
+            var displayDepth = Math.max(0, bookmark.depth - minDepthOnPage);
+            rows.push({
+                id: 'bm-' + bookmark.id,
+                pageIndex: bookmark.pageIndex,
+                pageNumber: bookmark.pageNumber,
+                title: bookmark.title,
+                y: bookmark.y,
+                depth: bookmark.depth,
+                displayDepth: displayDepth
+            });
+        });
+        return rows;
+    }
+</script>

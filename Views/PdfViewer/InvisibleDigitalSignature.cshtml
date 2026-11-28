@@ -1,0 +1,223 @@
+﻿@using Syncfusion.EJ2
+
+@{
+	bool signBtnDisabled = true;
+	bool downloadBtnDisabled = true;
+}
+
+@section ControlsSection{
+	<div class="control-section">
+		<ejs-toolbar id="topToolbar" height="56px">
+			<e-toolbar-items>
+				<e-toolbar-item prefixIcon="e-icons e-folder-open" cssClass="e-pv-open-document-container" tooltipText="Open file" id="openButton"
+							align="Left" click="openDocument"></e-toolbar-item>
+				<e-toolbar-item text="Complete Signing" width="150px" tooltipText="Finish Signing" id="pdfviewer_sign"
+							align="Right" click="signDocument" cssClass="e-pv-button-container" disabled=signBtnDisabled></e-toolbar-item>
+				<e-toolbar-item prefixIcon="e-icons e-download" cssClass="e-pv-open-document-container" tooltipText="Download" id="downloadButton"
+							align="Right" click="downloadClicked" disabled=downloadBtnDisabled></e-toolbar-item>
+			</e-toolbar-items>
+		</ejs-toolbar>
+		<ejs-message id="msg_success" visible="false" severity="Success"></ejs-message>
+		<ejs-message id="msg_warning" visible="false" severity="Warning"></ejs-message>
+		<ejs-message id="msg_error" visible="false" severity="Error"></ejs-message>
+		<ejs-pdfviewer id="pdfviewer" documentPath="https://cdn.syncfusion.com/content/pdf/InvisibleDigitalSignature.pdf" resourceUrl="https://cdn.syncfusion.com/ej2/27.2.2/dist/ej2-pdfviewer-lib" enableToolbar="false" enableThumbnail="false" enableNavigationToolbar="false"
+				   enableAnnotationToolbar="false" enableTextSelection="false" addSignature="addSignature" created="created" documentLoad="documentLoaded" style="height:641px;"></ejs-pdfviewer>
+		<input type="file" id="fileUpload" accept=".pdf" style="display:block;visibility:hidden;width:0;height:0;">
+	</div>
+}
+
+@section Meta{
+	<meta name="description" content="This example demonstrates the Annotations in ASP.NET Core PDF Viewer control. Explore here for more details." />
+                }
+
+@section ActionDescription{
+	<div id="action-description">
+        <p>This sample demonstrates how to digitally sign a PDF document from code behind using Syncfusion's PDF Viewer and PDF Library</p>
+    </div>
+}
+
+@section Description{
+
+	<div id="description">
+		<p>
+			This sample demonstrates how to digitally sign a PDF document from code behind using the Syncfusion PDF Viewer and PDF Library. The sample requires a signature field in the PDF document. When all signature fields are signed, the Finish Signing button is enabled.
+			Clicking it adds a digital signature certificate programmatically on the server, reloads the digitally signed document into the viewer, and displays the signature validation status through success, warning, and error messages.
+		</p>
+
+		<p><strong>Key Features</strong></p>
+		<ul>
+		<li>Add invisible digital signatures to PDF documents from code behind</li>
+		<li>Detect signature fields and enable Finish Signing when all fields are signed</li>
+		<li>Open, load, and download signed PDF documents</li>
+		<li>Validate digital signatures and display status via success, warning, and error messages</li>
+		<li>Reload the signed document into the PDF Viewer after signing</li>
+		</ul>
+
+		<p><strong>Documentation Links</strong></p>
+		<ul>
+		<li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-core/getting-started">Digital Signature</a></li>
+		</ul>
+	
+		<p><strong>More Resources</strong></p>
+		<ul>
+			<li><a target="_blank" href="https://help.syncfusion.com/cr/aspnetcore-js2/Syncfusion.EJ2.PdfViewer.html">ASP.NET Core PDF Viewer API Reference</a></li>
+			<li><a target="_blank" href="https://www.syncfusion.com/pdf-viewer-sdk/asp-net-core-pdf-viewer">ASP.NET Core PDF Viewer Overview</a></li>
+		</ul>
+	</div>
+}
+
+@*custom code start*@
+<style>
+	.control-section {
+		height: 716px;
+		width: 100%;
+	}
+</style>
+@*custom code end*@
+<script type="text/javascript">
+	var toolbarObj;
+	var viewer;
+	var msgWarning;
+	var msgError;
+	var msgSuccess;
+	var documentData;
+	// Specifies whether the document has a digital signature or not.
+	var hasDigitalSignature = false;
+	var openDocument;
+	var fileName;
+	var treeObj;
+	var addSignatureUrl = window.baseurl + "api/PdfViewer/AddSignature";
+	function created(args) {
+		viewer = document.getElementById('pdfviewer').ej2_instances[0];
+		toolbarObj = document.getElementById('topToolbar').ej2_instances[0];
+		msgSuccess = document.getElementById('msg_success').ej2_instances[0];
+		msgWarning = document.getElementById('msg_warning').ej2_instances[0];
+		msgError = document.getElementById('msg_error').ej2_instances[0];
+		document.getElementById('fileUpload').addEventListener('change', readFile, false);
+	}
+
+	function openDocument() {
+		document.getElementById('fileUpload').click();
+	}
+
+	function addSignature(args) {
+		var field = viewer.retrieveFormFields();
+		var signatureFieldCount = 0;
+		var signaturesCount = 0;
+		for (var i = 0; i < field.Count; i++) {
+			if (field[i].Type.ToString() == ("SignatureField")) {
+				signatureFieldCount++;
+			}
+			if (field[i].Value != "" && field[i].Value != null && field[i].Type.ToString() == ("SignatureField")) {
+				signaturesCount++;
+			}
+		}
+		if (signatureFieldCount == signaturesCount) {
+			if (!hasDigitalSignature) {
+				toolbarObj.items[1].disabled = false;
+			}
+		}
+	}
+
+	function signDocument(args) {
+		viewer.saveAsBlob().then(function (value) {
+			var reader = new FileReader();
+			reader.readAsDataURL(value);
+			reader.onload = function (e) {
+				var base64String = e.target ? e.target.result : null;
+				var xhr = new XMLHttpRequest();
+				xhr.open('POST', addSignatureUrl, true);
+				xhr.setRequestHeader('Content-type', 'application/json; charset=UTF-8');
+				var requestData = JSON.stringify({ base64String: base64String });
+				xhr.onload = function () {
+					if (xhr.status === 200) {
+					documentData = xhr.responseText;
+					viewer.load(xhr.responseText, null);
+					toolbarObj.items[1].disabled = true;
+					toolbarObj.items[2].disabled = false;
+					viewer.fileName = fileName;
+					viewer.downloadFileName = fileName;
+					}
+					else {
+						console.error('Error in AddSignature API:', xhr.statusText);
+					}
+				};
+				xhr.onerror = function () {
+					console.error('Error reading Blob as Base64.', xhr.statusText);
+				};
+				xhr.send(requestData);
+			};
+		}).catch(function (error) {
+			console.error('Error saving Blob:', error);
+		});
+	}
+	function documentLoaded(args) {
+		fileName = args.documentName;
+		var postData = {
+			documentData: documentData
+		};
+		var options = {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(postData)
+		};
+		var validateSignatureUrl = window.baseurl + 'api/PdfViewer/ValidateSignature';
+		fetch(validateSignatureUrl, options)
+			.then(function (response) { return response.json(); })
+			.then(function (body) {
+				if (body.successVisible || body.warningVisible || body.errorVisible)
+					toolbarObj.items[1].disabled = true;
+				if (!body.downloadVisibility)
+					toolbarObj.items[2].disabled = false;
+				if ((body.successVisible)) {
+					setTimeout(function () {
+						msgSuccess.content = body.message;
+						msgSuccess.visible = true;
+					}, 1000);
+					setTimeout(function () {
+						msgSuccess.visible = false;
+					}, 5000);
+				}
+				if ((body.warningVisible)) {
+					msgWarning.content = body.message;
+					msgWarning.visible = true;
+				}
+				if (body.errorVisible) {
+					msgError.content = body.message;
+					msgError.visible = true;
+				}
+			});
+	}
+
+	function downloadClicked(args) {
+		viewer.download();
+	}
+
+	function readFile(args) {
+		var upoadedFiles = args.target.files;
+		if (args.target.files[0] !== null) {
+			var uploadedFile = upoadedFiles[0];
+			fileName = upoadedFiles[0].name;
+			if (uploadedFile) {
+				var reader = new FileReader();
+				reader.readAsDataURL(uploadedFile);
+				// tslint:disable-next-line
+				reader.onload = function (e) {
+					toolbarObj.items[2].disabled = true;
+					let uploadedFileUrl = e.currentTarget.result;
+					documentData = uploadedFileUrl;
+					viewer.load(uploadedFileUrl, null);
+					viewer.fileName = fileName;
+					viewer.downloadFileName = fileName;
+				};
+			}
+		}
+	}
+
+</script>
+@section Title{
+	<title>ASP.NET Core PDF Viewer Invisible Signature Example - Syncfusion Demos </title>
+                }
+@section Header{
+	<h1 class='sb-sample-text'>Example of Invisible Signature in ASP.NET Core PDF Viewer Control</h1>
+                }

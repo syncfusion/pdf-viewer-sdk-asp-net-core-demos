@@ -1,0 +1,807 @@
+@using Syncfusion.EJ2
+@using Syncfusion.EJ2.PdfViewer
+
+@section ControlsSection{
+    <div class="control-section text-comparison">
+        <!-- Mobile Upload Button -->
+        <button id="text-comparison-mobile-upload-btn" class="e-btn e-outline text-comparison-mobile-upload-btn" type="button" aria-label="Upload files">
+            <span class="e-icons e-upload"></span>
+            Upload files
+        </button>
+
+        <!-- File Upload Section -->
+        <div class="text-comparison-uploaders-section">
+            <div class="text-comparison-mobile-upload-header">
+                <button id="text-comparison-mobile-close-btn" class="e-btn e-outline text-comparison-mobile-close-btn e-icon-only" type="button" aria-label="Close file uploaders">
+                    <span class="e-icons e-close"></span>
+                </button>
+                <span>Upload files</span>
+            </div>
+
+            <!-- Original Document Upload -->
+            <div class="text-comparison-uploader" id="original-drop-area">
+                <div class="text-comparison-uploader-top-row">
+                    <button id="original-browse" class="text-comparison-file-button" type="button">Choose file</button>
+                    <span class="text-comparison-uploader-title">Original Document</span>
+                </div>
+                <div class="text-comparison-uploader-file-row">
+                    <span id="original-filename" class="text-comparison-uploader-filename">Supported document: PDF</span>
+                    <ejs-uploader id="original-pdf-uploader" cssClass="text-comparison-file-input" multiple="false" allowedExtensions=".pdf" dropArea="#original-drop-area" selected="onOriginalSelect"></ejs-uploader>
+                    <button id="original-remove" class="text-comparison-remove-btn" type="button" aria-label="Remove original PDF" title="Remove file" style="display:none;">
+                        <span class="e-icons e-trash"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modified Document Upload -->
+            <div class="text-comparison-uploader" id="modified-drop-area">
+                <div class="text-comparison-uploader-top-row">
+                    <button id="modified-browse" class="text-comparison-file-button" type="button">Choose file</button>
+                    <span class="text-comparison-uploader-title">Modified Document</span>
+                </div>
+                <div class="text-comparison-uploader-file-row">
+                    <span id="modified-filename" class="text-comparison-uploader-filename">Supported document: PDF</span>
+                    <ejs-uploader id="modified-pdf-uploader" cssClass="text-comparison-file-input" multiple="false" allowedExtensions=".pdf" dropArea="#modified-drop-area" selected="onModifiedSelect"></ejs-uploader>
+                    <button id="modified-remove" class="text-comparison-remove-btn" type="button" aria-label="Remove modified PDF" title="Remove file" style="display:none;">
+                        <span class="e-icons e-trash"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Compare Button -->
+            <button id="compare-btn" class="e-btn e-primary text-comparison-compare-btn" type="button" disabled>Compare</button>
+        </div>
+
+        <!-- Comparer Container (3-Column Layout) -->
+        <div id="comparer-container" style="width: 100%; margin: 0; padding: 0; background: #fff;"></div>
+    </div>
+}
+
+@section Description{
+    <div id="description">
+        <p>
+            This sample demonstrates the pdf comparison, which enables side-by-side semantic text comparison of two PDF documents. Differences are categorized as added, deleted, or replaced, and are highlighted directly in the synchronized viewers with a consolidated differences panel for efficient navigation.</p>
+        <p><strong>Key Features</strong></p>
+        <ul>
+            <li>Side-by-side comparison of original and modified PDF documents</li>
+            <li>Synchronized viewers for simultaneous navigation, zoom, and scroll of both documents</li>
+            <li>Differences panel listing all detected differences categorized as added, deleted, or replaced</li>
+            <li>Intelligent, color-coded highlighting of textual differences within the documents</li>
+        </ul>
+        
+        <p><strong>Documentation Links</strong></p>
+        <ul>
+            <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-core/getting-started">Getting Started</a></li>
+        </ul>
+        <p><strong>More Resources</strong></p>
+        <ul>
+            <li><a target="_blank" href="https://help.syncfusion.com/cr/aspnetcore-js2/Syncfusion.EJ2.PdfViewer.html">ASP.NET Core PDF Viewer API Reference</a></li>
+            <li><a target="_blank" href="https://www.syncfusion.com/pdf-viewer-sdk/asp-net-core-pdf-viewer">ASP.NET Core PDF Viewer Overview</a></li>
+        </ul>
+    </div>
+}
+
+@section Meta{
+    <meta name="description"
+      content="This example demonstrates the Semantic Text Comparison feature in ASP.NET Core PDF Viewer control. Explore here for more details." />
+}
+
+@section ActionDescription{
+    <div id="action-description">
+        <p>This sample showcases the <strong>Semantic Text Comparison</strong> feature of the PDF Viewer component, enabling users to compare two PDF documents and identify textual differences. The PdfComparer provides an intuitive interface with synchronized viewers and a differences panel for efficient document comparison.</p>
+    </div>
+}
+
+@section Title{
+    <title>ASP.NET Core PDF Viewer Semantic Text Comparison Example - Syncfusion Demos </title>
+}
+@section Header{
+    <h1 class='sb-sample-text'>Example of Semantic Text Comparison in ASP.NET Core PDF Viewer Control</h1>
+}
+
+<style>
+    /* Semantic Text Comparison Styles */
+    .control-section.text-comparison {
+        position: relative;
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .text-comparison {
+        --color-sf-content-bg-color: rgba(255, 255, 255);
+        --color-sf-content-bg-color-alt1: #f9fafb;
+        --color-sf-content-bg-color-alt2: #f3f4f6;
+        --color-sf-content-text-color: #111827;
+        --color-sf-content-text-color-alt3: #6b7280;
+        --color-sf-border-light: #e5e7eb;
+        --color-sf-primary-bg-color: #4f46e5;
+        --color-sf-primary-border-color: #4f46e5;
+        --color-sf-success-lighter: #f0fdf4;
+        --color-sf-danger-lighter: #fef2f2;
+    }
+
+    /* Dark theme overrides for uploader section */
+    html.theme-dark .text-comparison .text-comparison-uploader,
+    body.theme-dark .text-comparison .text-comparison-uploader,
+    body.e-dark-mode .text-comparison .text-comparison-uploader,
+    body.tailwind-dark .text-comparison .text-comparison-uploader,
+    body.tailwind3-dark .text-comparison .text-comparison-uploader,
+    body.bootstrap-dark .text-comparison .text-comparison-uploader,
+    body.bootstrap5-dark .text-comparison .text-comparison-uploader,
+    body.material-dark .text-comparison .text-comparison-uploader,
+    body.material3-dark .text-comparison .text-comparison-uploader,
+    body.fabric-dark .text-comparison .text-comparison-uploader,
+    body.fluent-dark .text-comparison .text-comparison-uploader {
+        border-color: #4b5563;
+    }
+
+    html.theme-dark .text-comparison .text-comparison-uploader-file-row,
+    body.theme-dark .text-comparison .text-comparison-uploader-file-row,
+    body.e-dark-mode .text-comparison .text-comparison-uploader-file-row,
+    body.tailwind-dark .text-comparison .text-comparison-uploader-file-row,
+    body.tailwind3-dark .text-comparison .text-comparison-uploader-file-row,
+    body.bootstrap-dark .text-comparison .text-comparison-uploader-file-row,
+    body.bootstrap5-dark .text-comparison .text-comparison-uploader-file-row,
+    body.material-dark .text-comparison .text-comparison-uploader-file-row,
+    body.material3-dark .text-comparison .text-comparison-uploader-file-row,
+    body.fabric-dark .text-comparison .text-comparison-uploader-file-row,
+    body.fluent-dark .text-comparison .text-comparison-uploader-file-row {
+        color: var(--color-sf-content-text-color-alt3);
+    }
+
+    html.theme-dark .text-comparison .text-comparison-file-button,
+    body.theme-dark .text-comparison .text-comparison-file-button,
+    body.e-dark-mode .text-comparison .text-comparison-file-button,
+    body.tailwind-dark .text-comparison .text-comparison-file-button,
+    body.tailwind3-dark .text-comparison .text-comparison-file-button,
+    body.bootstrap-dark .text-comparison .text-comparison-file-button,
+    body.bootstrap5-dark .text-comparison .text-comparison-file-button,
+    body.material-dark .text-comparison .text-comparison-file-button,
+    body.material3-dark .text-comparison .text-comparison-file-button,
+    body.fabric-dark .text-comparison .text-comparison-file-button,
+    body.fluent-dark .text-comparison .text-comparison-file-button {
+        background: var(--color-sf-content-bg-color-alt1);
+        border-color: #4b5563;
+        color: var(--color-sf-content-text-color);
+    }
+
+    html.theme-dark .text-comparison .text-comparison-file-button:hover,
+    body.theme-dark .text-comparison .text-comparison-file-button:hover,
+    body.e-dark-mode .text-comparison .text-comparison-file-button:hover,
+    body.tailwind-dark .text-comparison .text-comparison-file-button:hover,
+    body.tailwind3-dark .text-comparison .text-comparison-file-button:hover,
+    body.bootstrap-dark .text-comparison .text-comparison-file-button:hover,
+    body.bootstrap5-dark .text-comparison .text-comparison-file-button:hover,
+    body.material-dark .text-comparison .text-comparison-file-button:hover,
+    body.material3-dark .text-comparison .text-comparison-file-button:hover,
+    body.fabric-dark .text-comparison .text-comparison-file-button:hover,
+    body.fluent-dark .text-comparison .text-comparison-file-button:hover {
+        background: var(--color-sf-content-bg-color-alt2);
+    }
+
+    html.theme-dark .text-comparison .text-comparison-remove-btn,
+    body.theme-dark .text-comparison .text-comparison-remove-btn,
+    body.e-dark-mode .text-comparison .text-comparison-remove-btn,
+    body.tailwind-dark .text-comparison .text-comparison-remove-btn,
+    body.tailwind3-dark .text-comparison .text-comparison-remove-btn,
+    body.bootstrap-dark .text-comparison .text-comparison-remove-btn,
+    body.bootstrap5-dark .text-comparison .text-comparison-remove-btn,
+    body.material-dark .text-comparison .text-comparison-remove-btn,
+    body.material3-dark .text-comparison .text-comparison-remove-btn,
+    body.fabric-dark .text-comparison .text-comparison-remove-btn,
+    body.fluent-dark .text-comparison .text-comparison-remove-btn {
+        color: var(--color-sf-content-text-color-alt3);
+    }
+
+    html.theme-dark .text-comparison .text-comparison-remove-btn:hover,
+    body.theme-dark .text-comparison .text-comparison-remove-btn:hover,
+    body.e-dark-mode .text-comparison .text-comparison-remove-btn:hover,
+    body.tailwind-dark .text-comparison .text-comparison-remove-btn:hover,
+    body.tailwind3-dark .text-comparison .text-comparison-remove-btn:hover,
+    body.bootstrap-dark .text-comparison .text-comparison-remove-btn:hover,
+    body.bootstrap5-dark .text-comparison .text-comparison-remove-btn:hover,
+    body.material-dark .text-comparison .text-comparison-remove-btn:hover,
+    body.material3-dark .text-comparison .text-comparison-remove-btn:hover,
+    body.fabric-dark .text-comparison .text-comparison-remove-btn:hover,
+    body.fluent-dark .text-comparison .text-comparison-remove-btn:hover {
+        color: #f87171;
+    }
+
+    html.theme-dark .text-comparison .text-comparison-mobile-upload-btn,
+    body.theme-dark .text-comparison .text-comparison-mobile-upload-btn,
+    body.e-dark-mode .text-comparison .text-comparison-mobile-upload-btn,
+    body.tailwind-dark .text-comparison .text-comparison-mobile-upload-btn,
+    body.tailwind3-dark .text-comparison .text-comparison-mobile-upload-btn,
+    body.bootstrap-dark .text-comparison .text-comparison-mobile-upload-btn,
+    body.bootstrap5-dark .text-comparison .text-comparison-mobile-upload-btn,
+    body.material-dark .text-comparison .text-comparison-mobile-upload-btn,
+    body.material3-dark .text-comparison .text-comparison-mobile-upload-btn,
+    body.fabric-dark .text-comparison .text-comparison-mobile-upload-btn,
+    body.fluent-dark .text-comparison .text-comparison-mobile-upload-btn {
+        background: var(--color-sf-content-bg-color-alt1);
+        border-color: #4b5563;
+        color: var(--color-sf-content-text-color);
+    }
+
+    html.theme-dark .text-comparison .text-comparison-mobile-upload-btn:hover,
+    body.theme-dark .text-comparison .text-comparison-mobile-upload-btn:hover,
+    body.e-dark-mode .text-comparison .text-comparison-mobile-upload-btn:hover,
+    body.tailwind-dark .text-comparison .text-comparison-mobile-upload-btn:hover,
+    body.tailwind3-dark .text-comparison .text-comparison-mobile-upload-btn:hover,
+    body.bootstrap-dark .text-comparison .text-comparison-mobile-upload-btn:hover,
+    body.bootstrap5-dark .text-comparison .text-comparison-mobile-upload-btn:hover,
+    body.material-dark .text-comparison .text-comparison-mobile-upload-btn:hover,
+    body.material3-dark .text-comparison .text-comparison-mobile-upload-btn:hover,
+    body.fabric-dark .text-comparison .text-comparison-mobile-upload-btn:hover,
+    body.fluent-dark .text-comparison .text-comparison-mobile-upload-btn:hover {
+        background: var(--color-sf-content-bg-color-alt2);
+        border-color: #6b7280;
+    }
+
+    html.theme-dark .text-comparison.mobile-uploaders-open .text-comparison-uploaders-section,
+    body.theme-dark .text-comparison.mobile-uploaders-open .text-comparison-uploaders-section,
+    body.e-dark-mode .text-comparison.mobile-uploaders-open .text-comparison-uploaders-section,
+    body.tailwind-dark .text-comparison.mobile-uploaders-open .text-comparison-uploaders-section,
+    body.tailwind3-dark .text-comparison.mobile-uploaders-open .text-comparison-uploaders-section,
+    body.bootstrap-dark .text-comparison.mobile-uploaders-open .text-comparison-uploaders-section,
+    body.bootstrap5-dark .text-comparison.mobile-uploaders-open .text-comparison-uploaders-section,
+    body.material-dark .text-comparison.mobile-uploaders-open .text-comparison-uploaders-section,
+    body.material3-dark .text-comparison.mobile-uploaders-open .text-comparison-uploaders-section,
+    body.fabric-dark .text-comparison.mobile-uploaders-open .text-comparison-uploaders-section,
+    body.fluent-dark .text-comparison.mobile-uploaders-open .text-comparison-uploaders-section {
+        background: var(--color-sf-content-bg-color);
+        border-color: var(--color-sf-border-light);
+    }
+
+    html.theme-dark .text-comparison .text-comparison-mobile-upload-header,
+    body.theme-dark .text-comparison .text-comparison-mobile-upload-header,
+    body.e-dark-mode .text-comparison .text-comparison-mobile-upload-header,
+    body.tailwind-dark .text-comparison .text-comparison-mobile-upload-header,
+    body.tailwind3-dark .text-comparison .text-comparison-mobile-upload-header,
+    body.bootstrap-dark .text-comparison .text-comparison-mobile-upload-header,
+    body.bootstrap5-dark .text-comparison .text-comparison-mobile-upload-header,
+    body.material-dark .text-comparison .text-comparison-mobile-upload-header,
+    body.material3-dark .text-comparison .text-comparison-mobile-upload-header,
+    body.fabric-dark .text-comparison .text-comparison-mobile-upload-header,
+    body.fluent-dark .text-comparison .text-comparison-mobile-upload-header {
+        color: var(--color-sf-content-text-color);
+        border-bottom-color: var(--color-sf-border-light);
+    }
+
+    html.theme-dark .text-comparison .text-comparison-uploader-file-row,
+    body.theme-dark .text-comparison .text-comparison-uploader-file-row,
+    body.e-dark-mode .text-comparison .text-comparison-uploader-file-row,
+    body.tailwind-dark .text-comparison .text-comparison-uploader-file-row,
+    body.tailwind3-dark .text-comparison .text-comparison-uploader-file-row,
+    body.bootstrap-dark .text-comparison .text-comparison-uploader-file-row,
+    body.bootstrap5-dark .text-comparison .text-comparison-uploader-file-row,
+    body.material-dark .text-comparison .text-comparison-uploader-file-row,
+    body.material3-dark .text-comparison .text-comparison-uploader-file-row,
+    body.fabric-dark .text-comparison .text-comparison-uploader-file-row,
+    body.fluent-dark .text-comparison .text-comparison-uploader-file-row {
+        border-color: #4b5563;
+    }
+
+    html.theme-dark .text-comparison .text-comparison-compare-btn,
+    body.theme-dark .text-comparison .text-comparison-compare-btn,
+    body.e-dark-mode .text-comparison .text-comparison-compare-btn,
+    body.tailwind-dark .text-comparison .text-comparison-compare-btn,
+    body.tailwind3-dark .text-comparison .text-comparison-compare-btn,
+    body.bootstrap-dark .text-comparison .text-comparison-compare-btn,
+    body.bootstrap5-dark .text-comparison .text-comparison-compare-btn,
+    body.material-dark .text-comparison .text-comparison-compare-btn,
+    body.material3-dark .text-comparison .text-comparison-compare-btn,
+    body.fabric-dark .text-comparison .text-comparison-compare-btn,
+    body.fluent-dark .text-comparison .text-comparison-compare-btn {
+        background: var(--color-sf-primary-bg-color);
+        border-color: var(--color-sf-primary-border-color);
+        color: #ffffff;
+    }
+
+    html.theme-dark .text-comparison .text-comparison-compare-btn:disabled,
+    body.theme-dark .text-comparison .text-comparison-compare-btn:disabled,
+    body.e-dark-mode .text-comparison .text-comparison-compare-btn:disabled,
+    body.tailwind-dark .text-comparison .text-comparison-compare-btn:disabled,
+    body.tailwind3-dark .text-comparison .text-comparison-compare-btn:disabled,
+    body.bootstrap-dark .text-comparison .text-comparison-compare-btn:disabled,
+    body.bootstrap5-dark .text-comparison .text-comparison-compare-btn:disabled,
+    body.material-dark .text-comparison .text-comparison-compare-btn:disabled,
+    body.material3-dark .text-comparison .text-comparison-compare-btn:disabled,
+    body.fabric-dark .text-comparison .text-comparison-compare-btn:disabled,
+    body.fluent-dark .text-comparison .text-comparison-compare-btn:disabled {
+        background: #4b5563;
+        border-color: #4b5563;
+        color: #d1d5db;
+    }
+
+    .text-comparison-uploaders-section {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 1.5%;
+        padding: 8px 4px 16px;
+        flex-wrap: wrap;
+        box-sizing: border-box;
+    }
+
+    .text-comparison-uploader {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 39%;
+        min-height: 72px;
+        padding: 10px 12px;
+        border: 1px dashed #d1d5db;
+        border-radius: 4px;
+        box-sizing: border-box;
+    }
+
+    .text-comparison-uploader-top-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .text-comparison-uploader-file-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        color: #666;
+    }
+
+    .text-comparison-uploader-title {
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .text-comparison-file-button {
+        padding: 4px 8px;
+        border: 1px solid #c8c8c8;
+        border-radius: 4px;
+        background: #fff;
+        color: inherit;
+        cursor: pointer;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .text-comparison .text-comparison-mobile-close-btn {
+        border: none !important;
+        background: transparent !important;
+    }
+
+    .text-comparison-file-input {
+        display: none !important;
+    }
+
+    .text-comparison-uploader-filename {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .text-comparison-remove-btn {
+        flex: 0 0 auto;
+        padding: 2px;
+        border: 0;
+        background: transparent;
+        color: #666;
+        cursor: pointer;
+        line-height: 1;
+    }
+
+    .text-comparison-remove-btn:hover {
+        color: #c00;
+    }
+
+    .text-comparison-compare-btn {
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        padding: 4px 8px;
+        gap: 10px;
+        min-width: 143px;
+        height: 32px;
+        width: 18%;
+        background: #4F46E5;
+        border: 1px solid #4F46E5;
+        border-radius: 6px;
+        color: #FFFFFF;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .text-comparison-compare-btn:hover {
+        background: #4338CA;
+        border-color: #4338CA;
+    }
+
+    .text-comparison-compare-btn:active {
+        background: #3730A3;
+        border-color: #3730A3;
+    }
+
+    .text-comparison-compare-btn:disabled {
+        background: #CCCCCC;
+        border-color: #CCCCCC;
+        cursor: not-allowed;
+        opacity: 1;
+    }
+
+    .text-comparison-mobile-upload-btn,
+    .text-comparison-mobile-upload-header {
+        display: none !important;
+    }
+
+    #comparer-container {
+        width: 100%;
+        height: 640px;
+    }
+
+    #comparer-container > * {
+        height: 100%;
+        min-height: 0;
+    }
+
+    #pdf-comparer-left,
+    #pdf-comparer-right,
+    #pdf-comparer-panel,
+    .original-viewer,
+    .modified-viewer,
+    .text-comparison-original-region,
+    .text-comparison-modified-region,
+    .text-comparison-difference-region {
+        min-height: 0;
+        box-sizing: border-box;
+    }
+
+    #pdf-comparer-left,
+    #pdf-comparer-right,
+    .original-viewer,
+    .modified-viewer,
+    .text-comparison-original-region,
+    .text-comparison-modified-region {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    #pdf-comparer-left,
+    #pdf-comparer-right {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    #pdf-comparer-panel,
+    .text-comparison-difference-region {
+        flex: 0 0 264px;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    #pdf-comparer-panel > button:first-child {
+        display: none !important;
+    }
+
+    /* Keep the differences panel expanded and hide the collapsed sidebar trigger. */
+    #pdf-comparer-panel .e-panel-sidebar,
+    #pdf-comparer-panel .difference-panel-sidebar,
+    .text-comparison .e-panel-sidebar,
+    .text-comparison .difference-panel-sidebar {
+        display: none !important;
+    }
+
+    .text-comparison .e-diff-header-row,
+    .e-pv-text-comparison .e-pv-diff-header-row {
+        align-items: center;
+        background: var(--color-sf-content-bg-color-alt1) !important;
+        border-bottom: 1px solid var(--color-sf-border-light) !important;
+        box-sizing: border-box;
+        display: flex;
+        flex-shrink: 0;
+        height: 32px;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        padding: 0 8px;
+        width: 100%;
+    }
+
+</style>
+
+@section PreScripts{
+    <script>
+        // Track the loader so the comparer only initializes once the EJ2 pdfviewer-lib is available.
+        (function () {
+            var pdfComparerLibUrl = 'https://cdn.syncfusion.com/ej2/34.2.4/dist/ej2-pdfviewer-lib';
+            var pdfComparerScriptLoaded = false;
+            var pdfComparerScriptLoading = false;
+            var pdfComparerPendingInit = false;
+
+            function ensurePdfComparerLib() {
+                if (window.ej && window.ej.pdfviewer && window.ej.pdfviewer.PdfComparer) {
+                    return Promise.resolve();
+                }
+                if (pdfComparerScriptLoaded) {
+                    return new Promise(function (resolve) {
+                        var checkInterval = setInterval(function () {
+                            if (window.ej && window.ej.pdfviewer && window.ej.pdfviewer.PdfComparer) {
+                                clearInterval(checkInterval);
+                                resolve();
+                            }
+                        }, 50);
+                    });
+                }
+                if (pdfComparerScriptLoading) {
+                    return new Promise(function (resolve) {
+                        var wait = setInterval(function () {
+                            if (pdfComparerScriptLoaded) {
+                                clearInterval(wait);
+                                resolve();
+                            }
+                        }, 50);
+                    });
+                }
+                pdfComparerScriptLoading = true;
+                return new Promise(function (resolve, reject) {
+                    var script = document.createElement('script');
+                    script.src = pdfComparerLibUrl + '/index.js';
+                    script.async = true;
+                    script.onload = function () {
+                        pdfComparerScriptLoaded = true;
+                        pdfComparerScriptLoading = false;
+                        resolve();
+                    };
+                    script.onerror = function (e) {
+                        pdfComparerScriptLoading = false;
+                        reject(e);
+                    };
+                    document.head.appendChild(script);
+                });
+            }
+
+            window.ensurePdfComparerLib = ensurePdfComparerLib;
+
+            window.onOriginalSelect = function (args) {
+                window.dispatchEvent(new CustomEvent('semantic-text-comparison-file-selected', {
+                    detail: { args: args, isOriginal: true }
+                }));
+            };
+
+            window.onModifiedSelect = function (args) {
+                window.dispatchEvent(new CustomEvent('semantic-text-comparison-file-selected', {
+                    detail: { args: args, isOriginal: false }
+                }));
+            };
+        })();
+    </script>
+}
+
+@section Scripts{
+    <script>
+        var DEFAULT_ORIGINAL_DOC = 'https://cdn.syncfusion.com/content/pdf/original-document.pdf';
+        var DEFAULT_MODIFIED_DOC = 'https://cdn.syncfusion.com/content/pdf/modified-document.pdf';
+        var RESOURCE_URL = 'https://cdn.syncfusion.com/ej2/34.2.4/dist/ej2-pdfviewer-lib';
+        var state = {
+            originalFile: null,
+            modifiedFile: null,
+            originalFilePath: DEFAULT_ORIGINAL_DOC,
+            modifiedFilePath: DEFAULT_MODIFIED_DOC
+        };
+        var pdfComparer = null;
+        var originalUploader = null;
+        var modifiedUploader = null;
+
+        function getUploader(id) {
+            var element = document.getElementById(id);
+            return element && element.ej2_instances ? element.ej2_instances[0] : null;
+        }
+
+        function updateCompareButton() {
+            var button = document.getElementById('compare-btn');
+            if (button) {
+                button.disabled = !(state.originalFile && state.modifiedFile);
+            }
+        }
+
+        function refreshFileRow(isOriginal) {
+            var file = isOriginal ? state.originalFile : state.modifiedFile;
+            var nameElement = document.getElementById(isOriginal ? 'original-filename' : 'modified-filename');
+            var removeButton = document.getElementById(isOriginal ? 'original-remove' : 'modified-remove');
+            var dropArea = document.getElementById(isOriginal ? 'original-drop-area' : 'modified-drop-area');
+            if (file) {
+                nameElement.textContent = file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
+                removeButton.style.display = 'inline-flex';
+                dropArea.classList.add('text-comparison-has-file');
+            } else {
+                nameElement.textContent = 'Supported document: PDF';
+                removeButton.style.display = 'none';
+                dropArea.classList.remove('text-comparison-has-file');
+            }
+        }
+
+        function removeFile(isOriginal) {
+            var filePath = isOriginal ? state.originalFilePath : state.modifiedFilePath;
+            if (filePath !== (isOriginal ? DEFAULT_ORIGINAL_DOC : DEFAULT_MODIFIED_DOC)) {
+                URL.revokeObjectURL(filePath);
+            }
+            if (isOriginal) {
+                state.originalFile = null;
+                state.originalFilePath = DEFAULT_ORIGINAL_DOC;
+                if (originalUploader) {
+                    originalUploader.clearAll();
+                }
+            } else {
+                state.modifiedFile = null;
+                state.modifiedFilePath = DEFAULT_MODIFIED_DOC;
+                if (modifiedUploader) {
+                    modifiedUploader.clearAll();
+                }
+            }
+            refreshFileRow(isOriginal);
+            updateCompareButton();
+        }
+
+        function fileToDataUrl(file) {
+            return new Promise(function (resolve, reject) {
+                var reader = new FileReader();
+                reader.onload = function () { resolve(reader.result); };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function handleNativeFileChange(file, isOriginal) {
+            if (!file) {
+                return;
+            }
+
+            if (!file.name.toLowerCase().endsWith('.pdf')) {
+                alert('Please select a valid PDF file.');
+               if (isOriginal && originalUploader) {
+                    originalUploader.clearAll();
+                } else if (!isOriginal && modifiedUploader) {
+                    modifiedUploader.clearAll();
+                }
+                return;
+            }
+
+            fileToDataUrl(file).then(function (fileDataUrl) {
+                if (isOriginal) {
+                    state.originalFile = file;
+                    state.originalFilePath = fileDataUrl;
+                } else {
+                    state.modifiedFile = file;
+                    state.modifiedFilePath = fileDataUrl;
+                }
+
+                refreshFileRow(isOriginal);
+                updateCompareButton();
+            }).catch(function (error) {
+                console.error('Error reading the PDF file:', error);
+                alert('Unable to read the PDF file. Please try again.');
+            });
+        }
+
+        function handleUploaderSelection(args, isOriginal) {
+            var fileData = args.filesData && args.filesData[0];
+            handleNativeFileChange(fileData ? fileData.rawFile : null, isOriginal);
+        }
+
+        function handleCompare() {
+            if (!state.originalFile || !state.modifiedFile) {
+                alert('Please select both Original and Modified PDF files before comparing.');
+                return;
+            }
+            try {
+                document.querySelector('.control-section.text-comparison').classList.remove('mobile-uploaders-open');
+                if (pdfComparer && typeof pdfComparer.compare === 'function') {
+                    pdfComparer.compare(state.originalFilePath, state.modifiedFilePath);
+                }
+            } catch (error) {
+                console.error('Error comparing documents:', error);
+                alert('Error comparing the PDF documents. Please try again.');
+            }
+        }
+
+        function initializeComparer() {
+            var container = document.getElementById('comparer-container');
+            if (!container) {
+                console.error('Comparer container element not found');
+                return;
+            }
+            window.ensurePdfComparerLib().then(function () {
+                try {
+                    pdfComparer = new window.ej.pdfviewer.PdfComparer({
+                        originalDocumentPath: state.originalFilePath,
+                        modifiedDocumentPath: state.modifiedFilePath,
+                        resourceUrl: 'https://cdn.syncfusion.com/ej2/34.2.4/dist/ej2-pdfviewer-lib',
+                        comparisonOptions: {
+                            beforeColor: '#FF0000',
+                            afterColor: '#00FF00',
+                            beforeColorOpacity: 0.4,
+                            afterColorOpacity: 0.4,
+                            enableHighlights: true
+                        },
+                        enableDifferencePanel: true,
+                        enableSyncScrolling: true
+                    });
+                    return pdfComparer.appendTo('#comparer-container');
+                } catch (error) {
+                    console.error('Error initializing PdfComparer:', error);
+                }
+            }).catch(function (error) {
+                console.error('Failed to load ej2-pdfviewer-lib:', error);
+            });
+        }
+
+        function openUploader(id, uploader) {
+            var element = document.getElementById(id);
+            var input = element && element.type === 'file' ? element : null;
+            if (!input) {
+                input = document.querySelector('#' + id + ' input[type="file"]');
+            }
+            if (!input && uploader && uploader.element) {
+                input = uploader.element.type === 'file'
+                    ? uploader.element
+                    : uploader.element.querySelector('input[type="file"]');
+            }
+            if (input) {
+                input.click();
+                return;
+            }
+            console.error('File input not found for uploader: ' + id);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            originalUploader = getUploader('original-pdf-uploader');
+            modifiedUploader = getUploader('modified-pdf-uploader');
+
+            document.getElementById('original-browse').addEventListener('click', function () {
+                openUploader('original-pdf-uploader', originalUploader);
+            });
+            document.getElementById('modified-browse').addEventListener('click', function () {
+                openUploader('modified-pdf-uploader', modifiedUploader);
+            });
+            window.addEventListener('semantic-text-comparison-file-selected', function (event) {
+                handleUploaderSelection(event.detail.args, event.detail.isOriginal);
+            });
+            document.getElementById('original-remove').addEventListener('click', function () { removeFile(true); });
+            document.getElementById('modified-remove').addEventListener('click', function () { removeFile(false); });
+            document.getElementById('compare-btn').addEventListener('click', handleCompare);
+            document.querySelector('.text-comparison-mobile-upload-btn').addEventListener('click', function () {
+                document.querySelector('.control-section.text-comparison').classList.add('mobile-uploaders-open');
+            });
+            document.querySelector('.text-comparison-mobile-close-btn').addEventListener('click', function () {
+                document.querySelector('.control-section.text-comparison').classList.remove('mobile-uploaders-open');
+            });
+            refreshFileRow(true);
+            refreshFileRow(false);
+            updateCompareButton();
+            initializeComparer();
+        });
+
+        window.addEventListener('beforeunload', function () {
+            if (state.originalFilePath !== DEFAULT_ORIGINAL_DOC) {
+                URL.revokeObjectURL(state.originalFilePath);
+            }
+            if (state.modifiedFilePath !== DEFAULT_MODIFIED_DOC) {
+                URL.revokeObjectURL(state.modifiedFilePath);
+            }
+            if (pdfComparer && typeof pdfComparer.destroy === 'function') {
+                pdfComparer.destroy();
+            }
+        });
+    </script>
+}
