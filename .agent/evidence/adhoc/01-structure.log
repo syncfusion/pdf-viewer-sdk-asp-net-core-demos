@@ -1,0 +1,11 @@
+$ python .agent/bin/harness-samples.py gate 01
+(cwd: /home/user/ej2-pdfviewer-aspcore-samples)
+(exit: 0)
+
+--- stdout ---
+01 Structure Validation     PASS
+    required paths + registry files valid (sample registration not configured)
+Overall Result: PASS
+
+--- stderr ---
+

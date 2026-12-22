@@ -1,0 +1,24 @@
+{
+  "repo": "ej2-pdfviewer-aspcore-samples",
+  "framework": "aspnetcore",
+  "packageManager": "npm",
+  "requiredPaths": [
+    "package.json",
+    "Program.cs",
+    "EJ2CoreSampleBrowser_NET8.csproj",
+    "Views/PdfViewer",
+    "Controllers/PdfViewer",
+    "config.json"
+  ],
+  "registryFiles": [],
+  "samples": null,
+  "syncfusionScope": "@syncfusion/",
+  "versionExempt": [],
+  "commands": {
+    "install": null,
+    "lint": null,
+    "typecheck": null,
+    "build": "dotnet build EJ2CoreSampleBrowser_NET8.csproj"
+  },
+  "buildOutputs": ["bin", "obj"]
+}

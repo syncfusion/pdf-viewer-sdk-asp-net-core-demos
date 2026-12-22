@@ -1,0 +1,103 @@
+# Harness contract for ej2-pdfviewer-aspcore-samples (ASP.NET Core sample browser).
+# Tier L0: no test suite, so no test, coverage, or mutation gates and no TDD.
+# Lint is absent from package.json — not invented. Build is the confirmed command.
+# hyaml subset: no tab indent, no flow mappings, no anchors.
+
+harnessVersion: "1.0"
+profile: aspnetcore-samples
+overlays:
+  - syncfusion
+tier: L0
+
+loop:
+  maxActive: 1
+  maxVerifying: 3
+  reviewBlocksPick: true
+  requireEvidenceForDone: true
+  verifyRetryLimit: 3
+
+lanes:
+  inner:
+    budgetSeconds: 1800
+  outer:
+    budgetSeconds: 0
+
+gates:
+  - id: 01-structure
+    tier: L0
+    lane: inner
+    claim: "required sample-browser paths exist and harness.config.json parses"
+    tool: harness-script
+    license: "n/a (harness)"
+    command: python .agent/bin/harness-samples.py gate 01
+    versionCommand: python --version
+    parser: exitcode
+    threshold: exit == 0
+    blocking: true
+    timeoutSeconds: 120
+    installHint: "python3 on PATH"
+    docs: .agent/harness.config.json
+    rationale: >
+      Structure gate from the sample-browser skill. samples is null, so this
+      checks required paths only (convention routing, no menu JSON).
+
+  - id: 02-build
+    tier: L0
+    lane: inner
+    claim: "NET8 sample browser builds with zero errors"
+    tool: dotnet
+    license: "MIT (dotnet SDK)"
+    command: dotnet build EJ2CoreSampleBrowser_NET8.csproj
+    versionCommand: dotnet --version
+    parser: exitcode
+    threshold: exit == 0
+    blocking: true
+    timeoutSeconds: 1200
+    installHint: "Install the .NET 8 SDK"
+    docs: https://learn.microsoft.com/dotnet/core/tools/dotnet-build
+    rationale: >
+      Confirmed build command. npm run build is not the gate of record.
+      There is no lint script in package.json, so no lint gate is declared.
+      NOT RUN is never PASS.
+
+skills:
+  - id: knowledge-lookup
+    claim: "read openspec and sample conventions; no test authoring"
+    command: "true"
+    tier: L0
+    usedBy: [bugfix]
+  - id: unit-test
+    claim: "NOT RUN — this repo has no test suite; never claim tests pass"
+    command: "true"
+    tier: L0
+    usedBy: [bugfix]
+  - id: typecheck
+    claim: "NOT RUN — no tsconfig and no typecheck script"
+    command: "true"
+    tier: L0
+    usedBy: [bugfix]
+  - id: lint
+    claim: "NOT RUN — package.json has no lint script; do not invent one"
+    command: "true"
+    tier: L0
+    usedBy: [bugfix]
+  - id: quality-gate
+    claim: "inner lane gates"
+    command: python .agent/bin/harness.py gate run --lane inner
+    tier: L0
+    usedBy: [bugfix, create-pr]
+  - id: docs-check
+    claim: "docs review is manual"
+    command: "true"
+    tier: L0
+    usedBy: [docs-writer]
+  - id: structure
+    claim: "sample browser required paths"
+    command: python .agent/bin/harness-samples.py gate 01
+    tier: L0
+    usedBy: [bugfix, dependency-upgrade]
+  - id: build
+    claim: "dotnet build NET8"
+    command: dotnet build EJ2CoreSampleBrowser_NET8.csproj
+    tier: L0
+    usedBy: [bugfix, dependency-upgrade]

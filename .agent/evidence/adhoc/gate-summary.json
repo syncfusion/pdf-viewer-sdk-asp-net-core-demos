@@ -1,0 +1,68 @@
+{
+  "task": "adhoc",
+  "commit": "0c4f595dfda3eac8882ea5907743907b6f166e32",
+  "baseRef": null,
+  "ts": "2026-10-20T09:22:43+00:00",
+  "tier": "L0",
+  "profile": "aspnetcore-samples",
+  "lane": "inner",
+  "scope": "diff",
+  "verdict": "pass",
+  "summary": "2/2 gates pass",
+  "durationSeconds": 30.6,
+  "gatesNotRun": [],
+  "gates": [
+    {
+      "id": "01-structure",
+      "lane": "inner",
+      "claim": "required sample-browser paths exist and harness.config.json parses",
+      "command": "python .agent/bin/harness-samples.py gate 01",
+      "parser": "exitcode",
+      "threshold": "exit == 0",
+      "blocking": true,
+      "tool": "harness-script",
+      "log": "evidence/adhoc/01-structure.log",
+      "exit": 0,
+      "durationMs": 35,
+      "metrics": {
+        "exit": 0
+      },
+      "terms": [
+        {
+          "term": "exit == 0",
+          "actual": "0",
+          "ok": true
+        }
+      ],
+      "measured": "exit=0",
+      "verdict": "pass"
+    },
+    {
+      "id": "02-build",
+      "lane": "inner",
+      "claim": "NET8 sample browser builds with zero errors",
+      "command": "dotnet build EJ2CoreSampleBrowser_NET8.csproj",
+      "parser": "exitcode",
+      "threshold": "exit == 0",
+      "blocking": true,
+      "tool": "dotnet",
+      "log": "evidence/adhoc/02-build.log",
+      "exit": 0,
+      "durationMs": 30604,
+      "metrics": {
+        "exit": 0
+      },
+      "terms": [
+        {
+          "term": "exit == 0",
+          "actual": "0",
+          "ok": true
+        }
+      ],
+      "measured": "exit=0",
+      "verdict": "pass"
+    }
+  ],
+  "harnessVersion": "1.0",
+  "contractVersion": "1.0"
+}
