@@ -666,7 +666,7 @@
     {
         @RenderSection("PreScripts", required: false)
     }
-    <script src="~/scripts/index.js"></script>
+    <script src="~/scripts/index.js" asp-append-version="true"></script>
        <ejs-scripts></ejs-scripts>
     @RenderSection("Scripts", required: false)
     <script src="~/scripts/axe.min.js"></script>

@@ -248,7 +248,7 @@ function initSearchData() {
 
 function setSamplelist() {
     var listViewData = ej.base.select('#controlList').ej2_instances[0];
-    listViewData.dataSource = listViewData.dataSource.length != 0 ? controlSampleData[listViewData.dataSource[0].dir.toLowerCase()] : (controlSampleData[location.pathname.split('/').slice(-2)[0]] || controlSampleData.Button);
+    listViewData.dataSource = listViewData.dataSource && listViewData.dataSource.length != 0 ? controlSampleData[listViewData.dataSource[0].dir.toLowerCase()] : (controlSampleData[location.pathname.split('/').slice(-2)[0]] || controlSampleData.Button);
 }
 
 function setTreeData() {
